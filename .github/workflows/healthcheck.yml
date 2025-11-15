@@ -1,0 +1,32 @@
+name: Upscale API Healthcheck
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"    # запуск каждые 30 минут
+  workflow_dispatch:          # запуск вручную
+
+jobs:
+  healthcheck:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v3
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: 18
+
+      - name: Install dependencies
+        run: |
+          npm ci || npm install
+
+      - name: Run Healthcheck Test
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          API_BASE_URL: ${{ secrets.API_BASE_URL }}
+        run: |
+          npx playwright install --with-deps
+          npx playwright test tests/healthcheck.spec.ts --reporter=line
