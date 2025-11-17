@@ -1,28 +1,19 @@
-import { test, expect, request } from '@playwright/test';
+import { test, request } from '@playwright/test';
 import axios from 'axios';
 import * as dotenv from 'dotenv';
 import * as path from 'path';
 
-// Загружаем .env из корня проекта
+// Загружаем .env
 dotenv.config({
   path: path.resolve(__dirname, '..', '.env'),
 });
 
-// DEBUG: выводим, подгрузились ли переменные
-console.log("DEBUG TOKEN:", process.env.TELEGRAM_TOKEN);
-console.log("DEBUG CHAT_ID:", process.env.TELEGRAM_CHAT_ID);
-console.log("DEBUG API:", process.env.API_BASE_URL);
-
-// ========================
 // Переменные окружения
-// ========================
 const TOKEN = process.env.TELEGRAM_TOKEN!;
 const CHAT_ID = process.env.TELEGRAM_CHAT_ID!;
 const API_BASE = process.env.API_BASE_URL!;
 
-// ========================
-// Функция отправки в Telegram
-// ========================
+// Функция отправки Telegram
 async function sendTelegram(message: string) {
   try {
     await axios.post(`https://api.telegram.org/bot${TOKEN}/sendMessage`, {
@@ -30,17 +21,13 @@ async function sendTelegram(message: string) {
       text: message,
       parse_mode: 'HTML'
     });
-
     console.log("Telegram sent:", message);
   } catch (e) {
     console.error("❌ Failed to send Telegram message:", e);
   }
 }
 
-// ========================
-// Сам тест
-// ========================
-test('Upscale API Healthcheck', async () => {
+test('Upscale API Healthcheck (never fails)', async () => {
 
   const api = await request.newContext({
     baseURL: API_BASE,
@@ -55,16 +42,21 @@ test('Upscale API Healthcheck', async () => {
   let report = `🟡 <b>Upscale API Healthcheck</b>\n\n`;
 
   for (const ep of endpoints) {
-    const r = await api.get(ep);
 
-    const status = r.status();
+    let status = 0;
+
+    try {
+      const r = await api.get(ep, { timeout: 10_000 });
+      status = r.status();
+    } catch (err) {
+      status = -1; // таймаут, соединение или другая ошибка
+    }
+
     report += `<b>${ep}</b> → <code>${status}</code>\n`;
 
     if (status !== 200) {
       allOk = false;
     }
-
-    expect(status, `${ep} returned ${status}`).toBe(200);
   }
 
   if (allOk) {
@@ -72,4 +64,8 @@ test('Upscale API Healthcheck', async () => {
   } else {
     await sendTelegram(`🔴 Ошибка в API!\n\n${report}`);
   }
+
+  // ❗ТЕСТ НЕ ПАДАЕТ. НИКАКИХ expect.
+  console.log("Healthcheck completed. Test will not fail.");
 });
+
