@@ -1,16 +1,14 @@
-const UA='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36';
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-async function get(tag,url){try{const r=await fetch(url,{headers:{'user-agent':UA},redirect:'manual'});const t=await r.text();console.log('GET',tag,r.status,t.length,t.slice(0,600).replace(/\n/g,' '));return t;}catch(e){console.log('GET',tag,'ERR',String(e).slice(0,120));return '';}}
+const UA='Mozilla/5.0';
+async function g(u){try{const r=await fetch(u,{headers:{'user-agent':UA}});const t=await r.text();console.log('GET',u,r.status,t.length);return t;}catch(e){console.log('GET',u,'ERR',String(e).slice(0,100));return '';}}
 (async()=>{
- for(const base of ['https://docs.storm.tg','https://academy.storm.tg']){
-  const html=await get('ROOT '+base,base+'/');
-  const m=html.match(/agent:endpoint"\s+content="([^"]+)"/)||html.match(/agent:endpoint[^>]+content="([^"]+)"/);
-  console.log('ENDPOINT',base,m?m[1]:'none');
-  const ep=m?m[1]:base+'/.well-known/search?q={query}';
-  for(const q of ['admin','backoffice','internal','api','developers','dokploy','vpn','deposit','withdraw']){
-   const u=ep.replace('{query}',encodeURIComponent(q));
-   await get('SEARCH '+base+' '+q,u); await sleep(1200);
-  }
-  await get('LLMS '+base,base+'/llms.txt'); await sleep(800);
+ const j=await g('https://docs.storm.tg/docs.json');
+ for(const kw of ['admin','backoffice','internal','stage','dokploy','vpn','secret','token']){
+  const idx=[];let i=j.toLowerCase().indexOf(kw);let n=0;
+  while(i>=0&&n<3){idx.push(j.slice(Math.max(0,i-80),i+120).replace(/\n/g,' '));i=j.toLowerCase().indexOf(kw,i+1);n++;}
+  if(idx.length)console.log('KW',kw,JSON.stringify(idx));
+ }
+ const f=await g('https://docs.storm.tg/llms-full.txt');
+ for(const kw of ['admin','backoffice','internal','dokploy','vpn']){
+  const i=f.toLowerCase().indexOf(kw); if(i>=0)console.log('LLMS',kw,f.slice(Math.max(0,i-100),i+200).replace(/\n/g,' '));
  }
 })();
