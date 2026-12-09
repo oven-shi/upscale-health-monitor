@@ -1,17 +1,13 @@
-const B='https://upscale.trade';const BUILD='Iu8yg3KtVw5x8Y2umRngj';
-async function g(tag,url,opts){try{const r=await fetch(url,Object.assign({redirect:'manual',headers:{'user-agent':'Mozilla/5.0'}},opts||{}));const t=await r.text();console.log('PROBE',tag,'STATUS',r.status,'LOC',r.headers.get('location')||'-','LEN',t.length,'BODY',t.slice(0,1700).replace(/\s+/g,' '));return t;}catch(e){console.log('PROBE',tag,'ERR',String(e).slice(0,120));return '';}}
+const B='https://upscale.trade';
+async function g(tag,url,opts){try{const r=await fetch(url,Object.assign({redirect:'manual',headers:{'user-agent':'Mozilla/5.0'}},opts||{}));const t=await r.text();console.log('PROBE',tag,'STATUS',r.status,'LOC',r.headers.get('location')||'-','LEN',t.length,'BODY',t.slice(0,180).replace(/\s+/g,' '));return t;}catch(e){console.log('PROBE',tag,'ERR',String(e).slice(0,120));return '';}}
 (async()=>{
- await g('buildManifestFull',B+'/_next/static/'+BUILD+'/_buildManifest.js');
- await g('ssgManifestFull',B+'/_next/static/'+BUILD+'/_ssgManifest.js');
- const html=await g('rootFull',B+'/');
- const m=html.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/);
- if(m){const d=m[1];console.log('PROBE nextdata LEN',d.length,'BODY',d.slice(0,1200).replace(/\s+/g,' '));try{const j=JSON.parse(d);console.log('PROBE nextdata_keys',Object.keys(j).join(','),'page',j.page,'buildId',j.buildId,'query',JSON.stringify(j.query).slice(0,200),'runtimeConfig',JSON.stringify(j.runtimeConfig||{}).slice(0,300));}catch(e){console.log('PROBE nextdata parse ERR',String(e));}}
- await g('data_about',B+'/_next/data/'+BUILD+'/about-us/who-we-are.json');
- await g('data_about_en',B+'/_next/data/'+BUILD+'/en/about-us/who-we-are.json');
- await g('data_blog',B+'/_next/data/'+BUILD+'/blog.json');
- await g('data_blog_en',B+'/_next/data/'+BUILD+'/en/blog.json');
- await g('page_about',B+'/about-us/who-we-are');
- await g('page_about_en',B+'/en/about-us/who-we-are');
- await g('page_blog',B+'/blog');
- await g('mw_none',B+'/api/llms',{headers:{'user-agent':'Mozilla/5.0','x-middleware-subrequest':'pages/_middleware'}});
+ for(const q of ['','?slug=test','?locale=en','?page=1','?id=1','?url='+encodeURIComponent('http://127.0.0.1/'),'?path=/api/pages','?slug='+encodeURIComponent('../../api/pages'),'?slug[]=x','?populate=*']) await g('blog'+q,B+'/api/blog'+q);
+ await g('blog_post',B+'/api/blog',{method:'POST',headers:{'user-agent':'Mozilla/5.0','content-type':'application/json'},body:'{"slug":"test"}'});
+ for(const p of ['/api/pages','/api/news','/api/posts','/api/events','/api/faq','/api/partners','/api/content']) await g(p,B+p);
+ const wa=await g('chunk_mainapp',B+'/_next/static/chunks/main-app-f3336e172256d2ab.js');
+ const wb=await g('chunk_webpack',B+'/_next/static/chunks/webpack-2df143dab2c9d9c1.js');
+ for(const [n,t] of [['mainapp',wa],['webpack',wb]]){
+  const m=t.match(/(?:__NEXT_VERSION|next@|"version"\s*:\s*")([0-9][0-9.]+)/g);
+  console.log('PROBE version_'+n, JSON.stringify((t.match(/1[0-9]\.[0-9]+\.[0-9]+/g)||[]).slice(0,6)));
+ }
 })();
