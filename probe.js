@@ -1,16 +1,23 @@
-const b='https://api5.storm.tg/api';
-const W='EQADKS96gaHjqG7FA5U-_4PZa5MhrougYiwcWDJS7zh9bmeB';
-async function g(tag,url,opt){try{const r=await fetch(url,Object.assign({headers:{'user-agent':'Mozilla/5.0'}},opt||{}));const t=await r.text();console.log('PROBE',tag,r.status,t.length,t.slice(0,220).replace(/\n/g,' '));return t;}catch(e){console.log('PROBE',tag,'ERR',String(e).slice(0,120));return null;}}
-(async()=>{
- const m=await g('markets',b+'/markets');
- let mk=null; try{const j=JSON.parse(m); const arr=Array.isArray(j)?j:(j.markets||j.data||[]); mk=(arr[0]||{}).address||(arr[0]||{}).id;}catch(e){}
- console.log('PROBE market',mk);
- if(mk){ await g('pm_settings',b+'/pre-market/'+mk+'/settings'); await g('pm_whitelist',b+'/pre-market/'+mk+'/whitelist'); await g('pm_limit',b+'/pre-market/'+mk+'/limit/'+W); }
- await g('preico_limit',b+'/pre-ico/purchase-limit/'+W);
- await g('claim_rp',b+'/claim-by-rp/limits/'+W);
- await g('leaderboard',b+'/trader-stats/leaderboard?limit=3');
- await g('ref_nft',b+'/referral/nft/'+W+'/referrals');
- await g('config',b+'/config');
- await g('bybit_verify',b+'/bybit/verify-by-wallet',{method:'POST',headers:{'content-type':'application/json','user-agent':'Mozilla/5.0'},body:'{}'});
- await g('gate_verify',b+'/gate/verify-by-wallet',{method:'POST',headers:{'content-type':'application/json','user-agent':'Mozilla/5.0'},body:'{}'});
-})();
+const list=[
+ ['GET','https://api.storm.tg/backoffice/api/banners'],
+ ['GET','https://api.storm.tg/backoffice/api/alerts'],
+ ['GET','https://api.storm.tg/backoffice/api/alert/0'],
+ ['GET','https://api.storm.tg/backoffice/api/alert/2'],
+ ['GET','https://api.storm.tg/backoffice/api/notifications'],
+ ['GET','https://api.storm.tg/backoffice/api/promos'],
+ ['GET','https://api.storm.tg/backoffice/api/promo'],
+ ['GET','https://api.storm.tg/backoffice/api/referrals'],
+ ['GET','https://api.storm.tg/backoffice/api/users'],
+ ['GET','https://api.storm.tg/backoffice/api/me'],
+ ['GET','https://api.storm.tg/backoffice/api/auth/login'],
+ ['GET','https://api.storm.tg/backoffice/api/login'],
+ ['GET','https://api.storm.tg/backoffice/api/admin/auth'],
+ ['GET','https://api.storm.tg/backoffice/api/stats'],
+ ['GET','https://api.storm.tg/backoffice/api/healthz'],
+ ['GET','https://api.storm.tg/backoffice/api/metrics'],
+ ['GET','https://api.storm.tg/backoffice/api/swagger-json'],
+ ['GET','https://api.storm.tg/backoffice/api/openapi.json'],
+ ['GET','https://api.storm.tg/backoffice/'],
+ ['GET','https://api.storm.tg/backoffice/api/zzz-not-a-route']
+];
+(async()=>{for(const [m,u] of list){try{const r=await fetch(u,{method:m,headers:{'user-agent':'Mozilla/5.0','accept':'*/*'},redirect:'manual'});const t=await r.text();console.log('Q',m,u,'ST',r.status,'LEN',t.length,'CT',r.headers.get('content-type')||'-','B',t.slice(0,220).replace(/\n/g,' '));}catch(e){console.log('Q',m,u,'ERR',String(e).slice(0,120));}await new Promise(r=>setTimeout(r,1200));}})();
