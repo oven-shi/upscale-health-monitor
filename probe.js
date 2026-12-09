@@ -1,23 +1,17 @@
-async function hit(tag,m,u,body){
- try{
-  const h={'user-agent':'Mozilla/5.0'}; if(body)h['content-type']='application/json';
-  const r=await fetch(u,{method:m,headers:h,body:body?JSON.stringify(body):undefined,redirect:'manual'});
-  const t=await r.text();
-  console.log('PROBE',tag,'STATUS',r.status,'LOC',r.headers.get('location')||'-','LEN',t.length,'BODY',t.slice(0,220).replace(/\n/g,' '));
- }catch(e){console.log('PROBE',tag,'ERR',String(e).slice(0,140));}
+const https=require('https');
+function hit(tag,m,u,body){
+ return new Promise(res=>{
+  const p=new URL(u); const data=body?JSON.stringify(body):null;
+  const opts={hostname:p.hostname,port:p.port||443,path:p.pathname+p.search,method:m,rejectUnauthorized:false,headers:{'user-agent':'Mozilla/5.0'}};
+  if(data){opts.headers['content-type']='application/json';opts.headers['content-length']=Buffer.byteLength(data);}
+  const r=https.request(opts,x=>{let t='';x.on('data',d=>t+=d);x.on('end',()=>{console.log('PROBE',tag,'STATUS',x.statusCode,'LOC',x.headers.location||'-','LEN',t.length,'BODY',t.slice(0,200).replace(/\n/g,' '));res();});});
+  r.on('error',e=>{console.log('PROBE',tag,'ERR',String(e).slice(0,120));res();});
+  if(data)r.write(data); r.end();
+ });
 }
 (async()=>{
- const U='https://app-upscale-stage.storm.tg';
- await hit('aus_root','GET',U+'/');
- await hit('aus_adminauth','POST',U+'/admin/auth',{username:'nibel123'});
- await hit('aus_api_adminauth','POST',U+'/api/admin/auth',{username:'nibel123'});
- await hit('aus_debug','GET',U+'/debug/x');
- await hit('api_upscale_root','GET','https://api.upscale.stormtrade.dev/');
- await hit('api_upscale_adminauth','POST','https://api.upscale.stormtrade.dev/admin/auth',{username:'nibel123'});
- await hit('api_stage_adminauth','POST','https://api.stage.stormtrade.dev/admin/auth',{username:'nibel123'});
- await hit('stage_dev_root','GET','https://stage.stormtrade.dev/');
- await hit('stage_k8s_root','GET','https://stage.k8s.stormtrade.dev/');
- await hit('twa_root','GET','https://stage-twa-api.stormtrade.dev/');
- await hit('stage_storm_tg','GET','https://stage.storm.tg/');
- await hit('stage_storm_tg_admin','POST','https://stage.storm.tg/admin/auth',{username:'nibel123'});
+ const hosts=['stage.stormtrade.dev','stage.k8s.stormtrade.dev','stage-twa-api.stormtrade.dev','api-stage.stormtrade.dev','app.stage.stormtrade.dev','backoffice.stage.stormtrade.dev','dashboard-api.stage.stormtrade.dev','oracle.stage.stormtrade.dev','rui.stage.stormtrade.dev','static.stage.stormtrade.dev'];
+ for(const h of hosts){await hit(h+'_root','GET','https://'+h+'/');await hit(h+'_admin','POST','https://'+h+'/admin/auth',{username:'nibel123'});}
+ await hit('stage_api_admin','POST','https://stage.stormtrade.dev/api/admin/auth',{username:'nibel123'});
+ await hit('stage_api_root','GET','https://stage.stormtrade.dev/api/config');
 })();
