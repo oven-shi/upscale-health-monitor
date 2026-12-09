@@ -35,6 +35,9 @@ async function get(u,ms=25000){const r=await fetch(u,{redirect:'follow',signal:A
  let url=null; for(let i=0;i<60;i++){const m=cfout.match(/https:\/\/[a-z0-9-]+\.trycloudflare\.com/); if(m){url=m[0];break;} await new Promise(r=>setTimeout(r,2000));}
  console.log('TUNNEL',url||'NONE', cfout.includes('429')?'(429)':'');
  if(!url){console.log('CF_TAIL',cfout.replace(/\x1b\[[0-9;]*m/g,'').slice(-400)); srv.close(); cf.kill(); process.exit(0);}
+ let selfok=false;
+ for(let i=0;i<30;i++){try{const sr=await get(url+'/favicon.ico',8000); if(sr.st===200){selfok=true; console.log('SELF_OK',i); break;}}catch(e){} await new Promise(r=>setTimeout(r,2000));}
+ console.log('SELF_READY',selfok);
  const HOST=new URL(url).host; const variants=[HOST]; {
   for(let k=1;k<=4;k++){let v='';let seen=0;for(const c of HOST){if(/[a-z]/.test(c)&&seen<k){v+=c.toUpperCase();seen++;}else v+=c;} variants.push(v);}
  }
